@@ -1,0 +1,12 @@
+# Never publish 8BitDo firmware or anything derived from it, nor flash dumps (they hold per-chip calibration, MAC and keys)
+*.dat
+*.bin
+*.tmpl
+stream_*.txt
+out/
+dumps/
+backups/
+decomp*.c
+*_dis.txt
+# local drafts that are not meant to go public (yet)
+drafts/
