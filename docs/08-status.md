@@ -1,30 +1,30 @@
-# 8. Status: what is proven, what is not
+# 8. Status: what is proven and what is not
 
-Hardware: Ultimate 2C Wireless, **Wukong Edition**; pad 1.09, dongle 1.03; Windows 11. One unit.
+Hardware: Ultimate 2C Wireless, Wukong Edition; pad 1.09, dongle 1.03; Windows 11. One unit.
 
 ## Proven on the hardware
 
 | Claim | How |
 |---|---|
-| The dongle's and pad's full flash can be read from Windows over the vendor channel | dumped both twice; hashes identical; bank A equals the stock payload, bank B equals bank A, descriptor unchanged |
-| My flash-stream generator equals the vendor updater's | byte for byte against the captured streams (dongle 663/663, pad 1714/1714), offline |
-| The write path works from Windows, with no change | stock images re-flashed on both devices; all reports acknowledged; fresh dumps identical to the backups |
-| The patched images flash and change only what they should | post-flash dumps: 98 bytes changed per bank on the dongle, 37 on the pad; bootloader, descriptor, calibration, signature and config untouched |
-| The pad's bootloader can be driven from Windows | `3208` as HID; version, read, erase, write and read-back verify on bank B, identical to the backup afterwards |
-| The new query works | `81 05 B0 00` returns the expected frame: 30/30 on the idle dongle (level 0); 5/5 on the linked dongle (level 100) |
-| BatteryHub's driver finds it | its one-shot poll lists the pad over the 2.4 GHz receiver at the same value, with the signature probe in front |
+| The full flash of the dongle and the pad can be read from Windows over the vendor channel | Both were dumped twice with identical hashes. Bank A equals the stock payload, bank B equals bank A, and the descriptor is unchanged. |
+| This project's flash-stream generator equals the vendor updater's | Byte for byte against the captured streams (dongle 663/663, pad 1714/1714), offline. |
+| The write path works from Windows | Stock images were re-flashed on both devices. All reports were acknowledged, and fresh dumps were identical to the backups. |
+| The patched images flash and change only what they should | Post-flash dumps show 98 bytes changed per bank on the dongle and 37 on the pad. The bootloader, descriptor, calibration, signature and config were untouched. |
+| The pad's bootloader can be driven from Windows | `3208` appears as an HID device. Version, read, erase, write and read-back verify worked on bank B, which was identical to the backup afterwards. |
+| The new query works | `81 05 B0 00` returned the expected frame 30 of 30 times on the idle dongle (level 0) and 5 of 5 times on the linked dongle (level 100). |
+| BatteryHub's driver finds it | Its one-shot poll lists the pad over the 2.4 GHz receiver at the same value, with the signature probe in front. |
 
 ## Not yet proven
 
-* **That the value is live.** The first reading was 100 % with the pad on charge. The level must drop while the pad is used and track Bluetooth to within a few percent. This is being tested; this file will be updated.
-* **Other units**, other editions (the standard Ultimate 2C has different USB strings), other firmware versions (the build refuses them).
-* **The dongle's own bootloader path** for recovery (the pad's was tested).
-* **Combination with upstream's XInput-relay dongle patch.** Space is left for it; not tried.
-* **Link / unlink edge cases**: a stale value after the pad switches off is possible in principle; in practice an unlinked dongle goes back to idle (`301C`) and stops answering on `310A`.
-* **Long-term:** nothing about wear or battery impact has been measured. The pad runs 37 more bytes of code; the dongle answers one more request.
+* That the value is live. The first reading was 100 % with the pad on charge. The level has to drop while the pad is used and track Bluetooth to within a few percent. This is being tested, and this file will be updated.
+* Other units, other editions (the standard Ultimate 2C has different USB strings) and other firmware versions. The build script refuses other versions.
+* The dongle's own bootloader path for recovery. The pad's was tested.
+* The combination with upstream's XInput-relay dongle patch. Space is left for it, but it was not tried.
+* Link and unlink edge cases. A stale value after the pad switches off is possible in principle, but in practice an unlinked dongle goes back to idle (`301C`) and stops answering on `310A`.
+* Long-term effects. Nothing about wear or battery impact has been measured. The pad runs 37 more bytes of code, and the dongle answers one more request.
 
-## Safety record of this project's own runs
+## Problems met in this project's own runs
 
-No device was left unrecoverable. One tool bug (an erase request built with a nonsense length) was caught offline by the cross-check before it reached a device; another (a tool that hung on a synchronous handle) only ever sent read requests.
+No device was left unrecoverable. One tool bug, an erase request built with a nonsense length, was caught offline by the cross-check before it reached a device. Another, a tool that hung on a synchronous handle, had only ever sent read requests.
 
-Please open an issue with your results, especially a second unit or a different firmware.
+Please open an issue with your results, especially from a second unit or a different firmware.
