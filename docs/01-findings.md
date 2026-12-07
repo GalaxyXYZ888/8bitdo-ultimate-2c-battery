@@ -1,6 +1,6 @@
 # 1. Findings
 
-Everything here was observed on one Ultimate 2C Wireless, Wukong Edition (pad 1.09, dongle 1.03), unless it says it comes from the upstream project.
+Everything here was observed on one Ultimate 2C Wireless, Wukong Edition (pad 1.09, dongle 1.03), unless it says it comes from [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake).
 
 ## The devices
 
@@ -14,7 +14,7 @@ The pad and the dongle each have a Telink TC32 microcontroller (B80 / B87 family
 
 ## What stock firmware gives Windows
 
-* Over Bluetooth, Windows shows a level for the pad from the standard Bluetooth battery service, and BatteryHub reads that. SDL documents a D-input report with the level in byte 14 (bits 0-6; bit 7 is charging), but in the Bluetooth mode tested here the pad sent only 11-byte input reports with no such byte. The Bluetooth value read 100 % on this unit after about 1.5 hours of play, while the 2.4 GHz value had fallen to 86 %, so it is not a usable reference. See [docs/08](08-status.md).
+* Over Bluetooth, Windows shows a level for the pad from the standard Bluetooth battery service. SDL documents a D-input report with the level in byte 14 (bits 0-6; bit 7 is charging), but in the Bluetooth mode tested here the pad sent only 11-byte input reports with no such byte. The Bluetooth value read 100 % on this unit after about 1.5 hours of play, while the 2.4 GHz value had fallen to 86 %, so it is not a usable reference. See [docs/07](07-status.md).
 * Over 2.4 GHz and over the cable, Windows sees an Xbox 360 pad (XInput) and nothing useful beyond it. The battery reads wired / full, and byte 14 of the gamepad report is always 0. The vendor queries that other 8BitDo pads answer (`81 04 21 01 00 00 06`, `81 85 C0`) get no reply on this model, and 8BitDo's own Ultimate Software V2 has no battery read for this id either.
 * The older community patches put the level into a spare byte of the 20-byte XInput report (report byte 18). Windows' Xbox driver discards bytes it does not know, so Windows applications cannot read it. Linux can, with usbmon or a patched xpad. For that reason this project answers a request on the separate vendor interface.
 

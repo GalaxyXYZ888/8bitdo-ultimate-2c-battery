@@ -21,7 +21,7 @@ Every other request goes to the original `iap_dispatch` exactly as before. The l
 | `0x6480` | `0d 90 8a 9a` (`tjl iap_dispatch`) | `tjl shim` |
 | `0x64BA` | `0d 90 6d 9a` (`tjl iap_dispatch`) | `tjl shim` |
 
-The shim sits at flash `0x8368`, in the zero pad `0x8350-0x8400`. It is 96 bytes, which leaves 56. The first 24 bytes of the pad (`0x8350-0x8368`) are left free on purpose: upstream's own dongle patch, which relays the level into the XInput report, puts its shim there, so the two could be combined. This project's image does not include that XInput relay, and the combination has not been tried.
+The shim sits at flash `0x8368`, in the zero pad `0x8350-0x8400`. It is 96 bytes, which leaves 56. The first 24 bytes of the pad (`0x8350-0x8368`) are left free on purpose: jgus-org's own dongle patch, which relays the level into the XInput report, puts its shim there, so the two could be combined. This project's image does not include that XInput relay, and the combination has not been tried.
 
 ```
 shim:    push {r4, r5, lr};  r4 = r0
@@ -29,7 +29,7 @@ shim:    push {r4, r5, lr};  r4 = r0
          buf = 64 bytes on the stack, zeroed (memset)
          buf[0]=02 buf[1]=05 buf[4]=B0
          rf  = *(0x8430F4)                                  ; the RF frame, same struct the XInput builder reads
-         buf[18] = (rf[5] >> 3) | (rf[6] & 0x60)           ; the battery bits upstream's pad patch hides in the button word
+         buf[18] = (rf[5] >> 3) | (rf[6] & 0x60)           ; the battery bits jgus-org's pad patch hides in the button word
          send_reply(buf, 0x40)                              ; the helper (flash 0xDD14) every handler uses
          pop {r4, r5, pc}
 ```
@@ -50,10 +50,21 @@ The normal updater rewrites only flash `0x6000-0xD000` of the image. The two hoo
 
 ## What is not checked
 
-* How closely the value tracks the real level across the whole range. It fell steadily from 100 % with use and matched a fresh Bluetooth read at 86 % (see [docs/08](08-status.md)), but that is one comparison point.
+* How closely the value tracks the real level across the whole range. It fell steadily from 100 % with use and matched a fresh Bluetooth read at 86 % (see [docs/07](07-status.md)), but that is one comparison point.
 * Behavior at the moment a pad links or drops. The RF frame keeps its last values. The idle dongle reported 0, presumably because it had received no frame.
 * Other dongle firmware versions. The hook addresses and stock bytes are for v1.03, and the build script refuses anything else.
 
 ## Detecting the patch
 
-A client can tell a patched dongle without guessing: read 8 bytes at flash `0x8368` with the read command. On stock firmware they are zero. On a patched dongle they are `30 65 04 EC 23 48 81 AB`, the shim's first instructions. BatteryHub's driver does this before it sends `B0` ([docs/07](07-batteryhub.md)).
+A client can tell a patched dongle without guessing: read 8 bytes at flash `0x8368` with the read command. On stock firmware they are zero. On a patched dongle they are `30 65 04 EC 23 48 81 AB`, the shim's first instructions.
+
+## Reading the level from your own program
+
+Any program can ask for the level. No driver is needed and the Xbox controller driver stays as it is.
+
+1. Open the vendor HID collection of the linked dongle: `2DC8:310A`, usage page `0xFF7A`, usage `1`, 64-byte reports.
+2. Check that the dongle is patched, as above, before sending anything else. The read request is `81 05 05 00` with the length `8` at `[6..7]` and the address `0x8368` at `[14..17]`; the bytes come back at `[18..]`.
+3. Send `81 05 B0 00`, padded with zeros to 64 bytes.
+4. In the reply that starts `02 05 00 00 B0 00`, byte 18 is the level. Treat `0` as "the pad has not reported yet".
+
+A pad on its USB cable also appears as `2DC8:310A`. It does not carry the dongle patch, so the check in step 2 filters it out.

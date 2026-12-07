@@ -30,7 +30,7 @@ The updater overwrites the param field with the command, so a request tag does n
 
 ## Other programs
 
-BatteryHub, 8BitDo's own software and anything else that opens the vendor collection compete for the same channel, so close them before a dump or a flash. Reading the XInput interface at the same time (a game, a controller test page) should be fine, because it is a separate interface, but that was not tested specifically.
+8BitDo's own software, battery monitors and anything else that opens the vendor collection compete for the same channel, so close them before a dump or a flash. Reading the XInput interface at the same time (a game, a controller test page) should be fine, because it is a separate interface, but that was not tested specifically.
 
 ## Power
 

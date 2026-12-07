@@ -17,7 +17,7 @@ This project adds battery level reporting over the 2.4 GHz dongle to the 8BitDo 
 
 It works by patching both devices: the controller sends its level to the dongle, and the dongle answers a new request on its vendor HID channel. The controller half is the work of [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and its contributors (see [credits](#credits)). This repository has the patches, the tools to back up and flash both devices from Windows, and the research behind them.
 
-> Status: tried on one unit, an Ultimate 2C Wireless Wukong Edition (pad firmware 1.09, dongle firmware 1.03) on Windows 11. The reading was 100 % with the pad fully charged and fell steadily with use, and at 86 % it matched a fresh Bluetooth read from the same pad. [docs/08-status.md](docs/08-status.md) lists what is and is not proven.
+> Status: tried on one unit, an Ultimate 2C Wireless Wukong Edition (pad firmware 1.09, dongle firmware 1.03) on Windows 11. The reading was 100 % with the pad fully charged and fell steadily with use, and at 86 % it matched a fresh Bluetooth read from the same pad. [docs/07-status.md](docs/07-status.md) lists what is and is not proven.
 
 ## What is in the repository
 
@@ -36,8 +36,8 @@ No 8BitDo firmware, flash dumps or anything derived from them is included, and n
 1. Get the two vendor update files (dongle v1.03, pad v1.09). The build script checks their md5 values.
 2. Build the patched payloads on Linux or WSL with `tools/linux/build_patched_images.sh`.
 3. Back up both devices with `tools/windows/dump_flash.ps1`. It is read-only, and two dumps of the same device must hash the same.
-4. Flash with `tools/windows/flash_dev.ps1`: first the stock image as a write test that changes nothing, then the patched one. Before writing, every run reads the whole device and stops unless it matches your backup byte for byte.
-5. Read the level with `tools/windows/b0_query.ps1`, or from [BatteryHub](docs/07-batteryhub.md), whose 2C driver asks for it.
+4. Flash with `tools/windows/flash_dev.ps1`: first the stock image as a write test that changes nothing, then the patched one. Before writing, every run stops unless the firmware is exactly stock dongle 1.03 / pad 1.09 (or this project's patch of them) and the whole device matches your backup byte for byte.
+5. Read the level with `tools/windows/b0_query.ps1`, or from your own program ([how to ask for it](docs/03-dongle-patch.md#reading-the-level-from-your-own-program)).
 
 [docs/05-flashing-walkthrough.md](docs/05-flashing-walkthrough.md) has the commands, the checks and the recovery path.
 
@@ -52,8 +52,7 @@ Older patches put the level into a spare byte of the XInput report, but Windows'
 * [jgus-org / Joshua Gustafson](https://github.com/jgus-org/8bitdo-2c-re-flake): the firmware reverse engineering, the container and flash-protocol work, the flasher, the pad battery relay and the dongle's XInput relay. This project builds on it (MIT).
 * [BenStein1](https://github.com/BenStein1): found and fixed the pad's battery source in PR #12 (a constant 99 % became the real calculation), tested both patches on a Wukong Edition, and suggested the dongle's vendor HID interface as the way to expose the level on Windows.
 * [flyskywhy/tc32](https://github.com/flyskywhy/tc32) (Telink TC32 binutils) and [trust1995/Ghidra_TELink_TC32](https://github.com/trust1995/Ghidra_TELink_TC32) (the Ghidra processor module).
-* [BatteryHub](https://github.com/ferloom/Wireless-Device-Battery-Monitor), the Windows battery monitor this was built for.
 
 ## License
 
-The code and documents here are MIT ([LICENSE](LICENSE)). The pad patch is upstream's MIT code; see its header and [NOTICE.md](NOTICE.md).
+The code and documents here are MIT ([LICENSE](LICENSE)). The pad patch is jgus-org's MIT code; see its header and [NOTICE.md](NOTICE.md).

@@ -9,6 +9,5 @@
 | Telink TC32 binutils (`tc32-elf-*`) | Downloaded by `tools/linux/setup_tc32.sh` from [flyskywhy/tc32](https://github.com/flyskywhy/tc32) at a pinned revision and checked against pinned hashes. Not redistributed here. That repository states no license. |
 | Ghidra TC32 processor module | Cloned by `tools/linux/setup_ghidra.sh` from [trust1995/Ghidra_TELink_TC32](https://github.com/trust1995/Ghidra_TELink_TC32) at a pinned commit. Not redistributed here. |
 | Ghidra, Temurin JDK | Downloaded from their publishers by `tools/linux/setup_ghidra.sh` and hash-checked. Not redistributed here. |
-| BatteryHub (the Windows monitor) | GPL-3.0. Its 2C driver change is a pull request to that project and is not part of this repository. |
 
 This project is not affiliated with, endorsed by or supported by 8BitDo. "8BitDo" and "Ultimate 2C" are their trademarks.

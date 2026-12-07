@@ -25,7 +25,7 @@ A good backup meets all of these. They are the checks the dumps in this project 
 
 Store the files read-only and copy them somewhere else. They contain your devices' calibration, MAC and keys, so do not publish them.
 
-A dump takes about 20 to 40 seconds. Close any program that talks to the controller (BatteryHub, 8BitDo's software) while you do it.
+A dump takes about 20 to 40 seconds. Close any program that talks to the controller (8BitDo's software, a battery monitor) while you do it.
 
 ## Recovery
 
@@ -53,8 +53,8 @@ powershell -ExecutionPolicy Bypass -File tools\windows\boot_flash.ps1 -Kind pad 
 
 The tool has hard limits. It refuses the bootloader (`0x0-0x6000`), the pad's `0x73000+` data, the dongle's `0x1E000` and `0x1F000`, any backup file of the wrong size, a boot type that does not match `-Kind`, and unaligned addresses.
 
-The pad path (version, read, erase, write and verify on bank B) was checked on a real pad. The dongle path is the same code but has not been run on a real dongle's bootloader. It is also not known how to put an idle dongle into its bootloader on purpose; it lands there by itself when its application fails to start. Upstream documents a recovery recipe in `findings/dongle-recovery-and-anti-clone.md`.
+The pad path (version, read, erase, write and verify on bank B) was checked on a real pad. The dongle path is the same code but has not been run on a real dongle's bootloader. It is also not known how to put an idle dongle into its bootloader on purpose; it lands there by itself when its application fails to start. [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) documents a recovery recipe in `findings/dongle-recovery-and-anti-clone.md`.
 
 ### Data that cannot come from another unit
 
-`0x1E000` (calibration) and `0x1F000` (the anti-clone signature) are tied to the chip. Restoring your own dump is fine. Writing another unit's values is not, because a wrong signature leaves the dongle in its bootloader. The tools never write those sectors. If you have lost yours, upstream explains how the signature can be recomputed for the chip (`findings/dongle-recovery-and-anti-clone.md`).
+`0x1E000` (calibration) and `0x1F000` (the anti-clone signature) are tied to the chip. Restoring your own dump is fine. Writing another unit's values is not, because a wrong signature leaves the dongle in its bootloader. The tools never write those sectors. If you have lost yours, jgus-org's project explains how the signature can be recomputed for the chip (`findings/dongle-recovery-and-anti-clone.md`).

@@ -4,11 +4,13 @@ Follow the steps in order. Every step that writes has a read-only step in front 
 
 You need Windows 10 or 11 with PowerShell 5.1 and Python 3, Linux or WSL2 (Ubuntu) for the build step, the dongle and the pad, a USB cable for the pad.
 
-Your devices must run the same firmware this was done with: dongle 1.03 and pad 1.09. The build script refuses anything else.
+Your devices must run the same firmware this was done with: dongle 1.03 and pad 1.09. The build script checks the update files you give it, and the flasher checks your device: it refuses to write unless the firmware read from it is exactly stock 1.03 / 1.09 or this project's patch of them.
+
+The check is about firmware, not edition. This was done on a Wukong Edition, whose stock firmware was byte-identical to 8BitDo's generic Ultimate 2C Wireless update files, so a standard Ultimate 2C Wireless on these versions should pass it. Other editions have not been tried.
 
 ## 0. Get the vendor files
 
-Both update files come with 8BitDo's Ultimate Software V2 (`Config\updateFile\*.dat`) or from 8BitDo's update service (see upstream's `NOTES.md`). These are the expected files:
+Both update files come with 8BitDo's Ultimate Software V2 (`Config\updateFile\*.dat`) or from 8BitDo's update service (see `NOTES.md` in [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake)). These are the expected files:
 
 | File | Size | md5 |
 |---|---|---|
@@ -38,7 +40,7 @@ python tools\common\flashgen.py emit out\pad_v109_stock.bin      stream_pad_STOC
 python tools\common\flashgen.py emit out\pad_v109_patched.bin    stream_pad_PATCHED.txt ctrl
 ```
 
-It is worth checking that the generator reproduces the vendor's own captured stream for the stock image. The capture files are in upstream's `test/` folder. `python tools\common\flashgen.py check out\dongle_v103_stock.bin dongle-v103-flash.tmpl` should print `MATCH`. For the pad, add `ctrl` and use the pad template.
+It is worth checking that the generator reproduces the vendor's own captured stream for the stock image. The capture files are in the `test/` folder of jgus-org's repository. `python tools\common\flashgen.py check out\dongle_v103_stock.bin dongle-v103-flash.tmpl` should print `MATCH`. For the pad, add `ctrl` and use the pad template.
 
 ## 3. Back up both devices
 
@@ -46,10 +48,10 @@ See [docs/04](04-backup-and-recovery.md). Do not continue until each device has 
 
 ## 4. The dongle
 
-Plug in only the dongle. The pad must be off and unplugged so that it does not link. Close BatteryHub and any other 8BitDo software.
+Plug in only the dongle. The pad must be off and unplugged so that it does not link. Close 8BitDo's software and any program that talks to the controller.
 
 ```powershell
-# read-only: finds the idle dongle (301C), checks it is a dongle, reads ALL of its flash and requires it to equal your backup
+# read-only: checks the firmware, finds the idle dongle (301C), reads ALL of its flash and requires it to equal your backup
 powershell -ExecutionPolicy Bypass -File tools\windows\flash_dev.ps1 -Target dongle -Mode preflight -Stream stream_dongle_STOCK.txt -Backup dongle-1.bin
 
 # write test with no change: flash the dongle's own stock image back (a few minutes including the read-back)

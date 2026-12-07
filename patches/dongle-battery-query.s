@@ -13,7 +13,7 @@
  * too (patches/pad-battery-ctrl.s) or those bits are 0 and the reply carries level 0.
  *
  * Placed (img addresses): tramp1 0x6480, tramp2 0x64ba, shim 0x8368 (in the zero pad 0x8350-0x8400; the first 24 bytes are left
- * free for upstream's XInput-relay shim, which this image does not include); 96 bytes, 56 left. Cross-block call targets are written as img address + 0x6000 (see tools/linux/build_patched_images.sh).
+ * free for jgus-org's XInput-relay shim, which this image does not include); 96 bytes, 56 left. Cross-block call targets are written as img address + 0x6000 (see tools/linux/build_patched_images.sh).
  */
 
 .section .tramp1, "ax"

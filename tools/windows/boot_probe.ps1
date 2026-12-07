@@ -41,7 +41,7 @@ public class B {
     if (h.IsInvalid) throw new Exception("open failed err=" + Marshal.GetLastWin32Error());
     fs = new FileStream(h, FileAccess.ReadWrite, 65, true);
   }
-  // upstream boot report: [0]=5 [1..2]=cmd [5..6]=datalen [7..8]=crc [9..12]=param4 [13..16]=addr   (64 bytes); Windows prepends the 0 report-id byte.
+  // jgus-org boot report: [0]=5 [1..2]=cmd [5..6]=datalen [7..8]=crc [9..12]=param4 [13..16]=addr   (64 bytes); Windows prepends the 0 report-id byte.
   public static byte[] Req(int cmd, uint addr, int param4, int datalen) {
     if (cmd != 8 && cmd != 5) throw new Exception("only cmd 8 (version) and 5 (read) are allowed");
     var r = new byte[65]; r[1]=5; r[2]=(byte)cmd; r[3]=(byte)(cmd>>8);

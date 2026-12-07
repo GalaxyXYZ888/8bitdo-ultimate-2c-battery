@@ -1,7 +1,7 @@
 # READ-ONLY flash dumper for the 8BitDo Ultimate 2C dongle (and pad over cable) via the vendor HID channel (FF7A:0001; the idle dongle 301C
 # exposes FFA0:0001 instead: pass its path with -Path, listed by tools/windows/hidlist.ps1).
 # The only request this script can build is the app-IAP "read flash" command:  81 05 05 00 <tag16> <len16> ... <addr32 @14>.
-# It has no write/erase/flash builder at all. Close BatteryHub first (it also talks to this channel).
+# It has no write/erase/flash builder at all. Close other programs that talk to this channel first.
 #
 #   -Mode sim    : no hardware. Fake device built from -Payload (stock bytes at 0x6000, 0xFF elsewhere); tests the loop, framing, hash.
 #   -Mode check  : hardware, ONE read of 32 bytes at 0x6000 (compared with -Payload head) + one at 0x10000 (device-kind hint).

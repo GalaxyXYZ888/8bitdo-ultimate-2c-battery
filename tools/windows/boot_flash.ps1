@@ -1,5 +1,5 @@
 # Boot-mode (2DC8:3208) restore tool for the 8BitDo Ultimate 2C pad / dongle: erase + write + read-back verify of an APP region from a backup file.
-# Protocol per upstream flash2c.py (_boot): 64-byte frame [0]=5 [1..2]=cmd [5..6]=datalen [7..8]=crc16 [9..12]=param4 [13..16]=addr [17..]=data,
+# Protocol per jgus-org's flash2c.py (_boot): 64-byte frame [0]=5 [1..2]=cmd [5..6]=datalen [7..8]=crc16 [9..12]=param4 [13..16]=addr [17..]=data,
 # Windows prepends the 0x00 report-id byte. cmd 8 = version, 5 = read, 4 = erase (param4 = size rounded to 4 KB), 3 = write (<=46 B blocks).
 #
 #   -Mode plan    (default) : reads only. Identifies the device (version type), reads the target region and says how many bytes differ from the backup.
@@ -27,7 +27,7 @@ if ($bk.Length -ne $prof.size) { throw "backup for '$Kind' must be $($prof.size)
 $src = New-Object byte[] $lenN; [Array]::Copy($bk, $addrN, $src, 0, $lenN)
 
 function Crc16([byte[]]$d) { $c = 0xFFFF; foreach ($x in $d) { $c = $c -bxor $x; for ($i=0; $i -lt 8; $i++) { if ($c -band 1) { $c = ($c -shr 1) -bxor 0xA001 } else { $c = $c -shr 1 } } }; return ($c -band 0xFFFF) }
-# one 65-byte Windows buffer (0x00 report id + 64-byte upstream frame)
+# one 65-byte Windows buffer (0x00 report id + 64-byte frame)
 function BootReq([int]$cmd, [uint32]$a, [uint32]$p4, [int]$dlen, [byte[]]$data, [int]$crc) {
   if (@(3,4,5,8) -notcontains $cmd) { throw "command $cmd not allowed" }
   $r = New-Object byte[] 65; $r[1] = 5

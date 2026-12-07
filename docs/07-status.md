@@ -1,4 +1,4 @@
-# 8. Status: what is proven and what is not
+# 7. Status: what is proven and what is not
 
 Hardware: Ultimate 2C Wireless, Wukong Edition; pad 1.09, dongle 1.03; Windows 11. One unit.
 
@@ -12,14 +12,13 @@ Hardware: Ultimate 2C Wireless, Wukong Edition; pad 1.09, dongle 1.03; Windows 1
 | The patched images flash and change only what they should | Post-flash dumps show 98 bytes changed per bank on the dongle and 37 on the pad. The bootloader, descriptor, calibration, signature and config were untouched. |
 | The pad's bootloader can be driven from Windows | `3208` appears as an HID device. Version, read, erase, write and read-back verify worked on bank B, which was identical to the backup afterwards. |
 | The new query works | `81 05 B0 00` returned the expected frame 30 of 30 times on the idle dongle (level 0) and 5 of 5 times on the linked dongle (level 100). |
-| BatteryHub's driver finds it | Its one-shot poll lists the pad over the 2.4 GHz receiver at the same value, with the signature probe in front. |
 | The value is live and matches the pad's own reading | See the discharge check below. |
 
 ### The discharge check
 
-With the pad fully charged the query read 100. After about 1.5 hours of play the level had fallen steadily, and BatteryHub's tray entry followed it. The 86 came from the same query, polled with BatteryHub's one-shot tool.
+With the pad fully charged the query read 100. After about 1.5 hours of play it had fallen steadily to 86.
 
-Bluetooth was no help at first. With the pad switched to Bluetooth, Windows and BatteryHub both still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 %. So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
+Bluetooth was no help at first. With the pad switched to Bluetooth, Windows still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 %. So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
 
 The stale 100 % looks like Windows holding the value it read when the pad connected, since it changed as soon as the pad reconnected. That is an inference from what was observed, not something checked in Windows' internals. Reading the pad's Bluetooth gamepad reports directly did not help either: in the mode tested they are 11 bytes and carry no battery field.
 
@@ -28,8 +27,9 @@ This is one comparison at one level (about 86 %), so it does not show how the tw
 ## Not yet proven
 
 * Agreement with Bluetooth across the range.
-* Other units, other editions (the standard Ultimate 2C has different USB strings) and other firmware versions. The build script refuses other versions.
+* Other units and editions. The patches depend on the firmware, not the edition, and this Wukong's stock firmware was byte-identical to 8BitDo's generic Ultimate 2C Wireless update files, so a standard Ultimate 2C Wireless on dongle 1.03 and pad 1.09 should work. It has not been tried.
+* Other firmware versions. The patches do not support them, and `flash_dev.ps1` refuses to write to them.
 * The dongle's own bootloader path for recovery. The pad's was tested.
-* The combination with upstream's XInput-relay dongle patch. Space is left for it, but it was not tried.
+* The combination with jgus-org's XInput-relay dongle patch. Space is left for it, but it was not tried.
 * Link and unlink edge cases. A stale value after the pad switches off is possible in principle, but in practice an unlinked dongle goes back to idle (`301C`) and stops answering on `310A`.
 * Long-term effects. Nothing about wear or battery impact has been measured. The pad runs 37 more bytes of code, and the dongle answers one more request.

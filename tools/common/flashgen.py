@@ -1,4 +1,4 @@
-"""Own implementation of the dongle app-IAP write stream (from the protocol as read in upstream's notes/flasher).
+"""Own implementation of the dongle app-IAP write stream (from the protocol as read in jgus-org's notes/flasher).
 OFFLINE ONLY: builds report lists, never touches a device.
   python -I flashgen.py check <stock_payload> <vendor_template>      # must MATCH the captured vendor stream
   python -I flashgen.py diff  <stock_payload> <patched_payload>       # which reports differ between stock and patched

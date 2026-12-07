@@ -2,11 +2,11 @@
 # Headless Ghidra pass over a stripped application payload (flash 0x6000 = payload offset 0): finds the TC32 functions and exports the
 # decompilation, function list, strings and string cross-references.
 #
-#   tools/linux/ghidra_analyze.sh <payload.bin> <outdir> <upstream-scripts-dir> [hi-hex]
+#   tools/linux/ghidra_analyze.sh <payload.bin> <outdir> <jgus-scripts-dir> [hi-hex]
 #
 #   payload.bin            a stripped payload from build_patched_images.sh (e.g. dongle_v103_stock.bin)
 #   outdir                 gets decomp.c, functions.txt, strings.txt, string-xrefs.txt, ...
-#   upstream-scripts-dir   the scripts/ folder of github.com/jgus-org/8bitdo-2c-re-flake (MIT): ExportAll.java, StringXrefs.java,
+#   jgus-scripts-dir       the scripts/ folder of github.com/jgus-org/8bitdo-2c-re-flake (MIT): ExportAll.java, StringXrefs.java,
 #                          ReportStats.java. Clone it next to this repo; they are not copied here.
 #   hi-hex                 end of the code to scan, default 10000 (dongle); use 18400 for the pad
 #
@@ -24,7 +24,7 @@ for f in ExportAll.java StringXrefs.java ReportStats.java; do [ -f "$UPS/$f" ] |
 if [ ! -d "$GH/Ghidra/Processors/Telink_TC32" ]; then cp -a "$MODULE/Telink_TC32" "$GH/Ghidra/Processors/Telink_TC32"; fi
 "$GH/support/sleigh" -a "$GH/Ghidra/Processors/Telink_TC32" 2>&1 | tail -2
 
-# 2) scripts: upstream's plus our TC32 function finder (upstream's CreateFuncs.java looks for ARM 0xB5 prologues and finds only a handful)
+# 2) scripts: jgus-org's plus our TC32 function finder (their CreateFuncs.java looks for ARM 0xB5 prologues and finds only a handful)
 SCRIPTS=$(mktemp -d); trap 'rm -rf "$SCRIPTS"' EXIT
 cp "$UPS"/*.java "$SCRIPTS"/; cp "$HERE/CreateFuncsTC32.java" "$SCRIPTS"/
 PROJ=$(mktemp -d); trap 'rm -rf "$SCRIPTS" "$PROJ"' EXIT

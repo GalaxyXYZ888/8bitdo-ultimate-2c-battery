@@ -1,4 +1,4 @@
-# independent re-implementation of upstream flash2c.py boot_flash() report building, for cross-checking boot_flash.ps1 -DumpReports
+# independent re-implementation of jgus-org's flash2c.py boot_flash() report building, for cross-checking boot_flash.ps1 -DumpReports
 import sys, hashlib
 def crc16(d):
     c=0xFFFF

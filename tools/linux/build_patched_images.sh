@@ -48,7 +48,7 @@ LD
 "$T/tc32-elf-ld" -T "$WORK/dongle.ld" "$WORK/dongle.o" -o "$WORK/dongle.elf"
 for s in tramp1 tramp2 shim; do "$T/tc32-elf-objcopy" -O binary --only-section=.$s "$WORK/dongle.elf" "$WORK/dongle_$s.bin"; done
 
-# ---- pad: trampoline at 0xc8f0 + shim in the zero gap at 0x18280 (upstream's layout; battery source 0x843415 from PR #12) -------------
+# ---- pad: trampoline at 0xc8f0 + shim in the zero gap at 0x18280 (jgus-org's layout; battery source 0x843415 from PR #12) -------------
 cat > "$WORK/pad.ld" <<'LD'
 battery = 0x843415;
 button_word = 0x84342c;

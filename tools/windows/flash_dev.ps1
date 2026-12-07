@@ -1,9 +1,10 @@
 # Windows flasher for the 8BitDo Ultimate 2C app-IAP, two targets:
 #   -Target dongle : IDLE dongle 2DC8:301C (vendor page FFA0), 128 KB flash, image 0xA000, writable window 0x7000
 #   -Target pad    : pad ON ITS CABLE 2DC8:310A (vendor page FF7A), 512 KB flash, image 0x12400, whole image writable
-# NOT RUN for the pad yet. Default mode is READ-ONLY. Writing needs  -Mode flash -Execute.
+# Default mode is READ-ONLY. Writing needs  -Mode flash -Execute.
+# It refuses any device whose application is not exactly stock dongle 1.03 / pad 1.09 or this project's patched build of them.
 #
-#   -Mode preflight : reads only. Finds exactly one matching device, checks its kind, dumps the whole flash and requires it to equal
+#   -Mode preflight : reads only. Checks the firmware in -Backup (see above), then finds exactly one matching device, checks its kind, dumps the whole flash and requires it to equal
 #                     -Backup byte for byte, validates every report of -Stream. Sends nothing that writes.
 #   -Mode flash -Execute : preflight, then sends the stream, aborts at the first missing ACK (before finalize the old bank stays active),
 #                     waits for the device to return, dumps it to -OutAfter and lists the 4 KB sectors that changed versus the backup.
@@ -106,8 +107,10 @@ public class Dev {
 "@
 
 # ---- target profile ---------------------------------------------------------------------------------------------------------------
-if ($Target -eq 'dongle') { $P = @{ id='vid_2dc8&pid_301c'; page=0xFFA0; size=131072; image=0xA000; window=0x7000; version=0x67; reports=663; kindBlank=$true } }
-else                      { $P = @{ id='vid_2dc8&pid_310a'; page=0xFF7A; size=524288; image=0x12400; window=0x12400; version=0x6D; reports=1714; kindBlank=$false } }
+if ($Target -eq 'dongle') { $P = @{ id='vid_2dc8&pid_301c'; page=0xFFA0; size=131072; image=0xA000; window=0x7000; version=0x67; reports=663; kindBlank=$true; name='dongle 1.03'
+  stock='15caaa7c705629c768dc7c22417abf047cb06b499376c5c8b8fe14c0f606028c'; patched='985debe5aa556ef0d5a58402e2578b47062ad5eba536afb82213931096da7088' } }
+else                      { $P = @{ id='vid_2dc8&pid_310a'; page=0xFF7A; size=524288; image=0x12400; window=0x12400; version=0x6D; reports=1714; kindBlank=$false; name='pad 1.09'
+  stock='dfd443c77f831008aa453ee2c1c9cb6871c36f8947c548e61d4387fba0a9da70'; patched='9987e46358acb0247f9c13649b1486fd617aaf8f4b0072cb269121a1d1756347' } }
 function HexShort($b, $n) { ($b[0..($n-1)] | ForEach-Object { $_.ToString('x2') }) -join '' }
 
 # ---- stream validation -------------------------------------------------------------------------------------------------------------
@@ -135,12 +138,20 @@ if ($reports.Count -ne $P.reports -or $idxC4 -lt 0 -or $idx07 -ne $idxC4 + 1) { 
 $streamHash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes(($lines -join "`n") + "`n"))).Replace('-','').ToLower()
 Write-Host "stream OK ($Target): $($reports.Count) reports, finalize at #$idxC4, reset at #$idx07, text sha256 $streamHash"
 
+# ---- firmware check (offline, before any device is opened) --------------------------------------------------------------------------
+# The application in the backup must be exactly the firmware these images are made for, stock or patched. The preflight below then
+# requires the live device to equal the backup, so this covers the device too. Only SHA-256 values are stored here, no firmware.
+$bk = [IO.File]::ReadAllBytes($Backup)
+if ($bk.Length -ne $P.size) { throw "backup must be $($P.size) bytes" }
+$appHash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bk, 0x6000, $P.image)).Replace('-','').ToLower()
+if     ($appHash -eq $P.stock)   { Write-Host "firmware check: stock $($P.name)" }
+elseif ($appHash -eq $P.patched) { Write-Host "firmware check: patched $($P.name)" }
+else { throw "FIRMWARE CHECK FAILED: the application at 0x6000 is neither stock $($P.name) nor this project's patch of it (sha256 $appHash). Nothing was written. Do not flash this device with these images." }
+
 # ---- device preflight (reads only) -------------------------------------------------------------------------------------------------
 if (-not $Path) { $Path = [Dev]::Find($P.id, $P.page) }
 Write-Host "device: $Path"
 $dev = New-Object Dev($Path)
-$bk = [IO.File]::ReadAllBytes($Backup)
-if ($bk.Length -ne $P.size) { throw "backup must be $($P.size) bytes" }
 $head = $dev.ReadFlash(0x6000, 32); $k10 = $dev.ReadFlash(0x10000, 32)
 if ((HexShort $head 32) -ne (HexShort $bk[0x6000..0x601F] 32)) { throw "0x6000 head differs from the backup: wrong device or already modified" }
 $isBlank = (($k10 | Where-Object { $_ -ne 0xFF }).Count -eq 0)
@@ -169,7 +180,7 @@ for ($i=0; $i -lt $reports.Count; $i++) {
   }
   if ($ack -eq $null -and $i -lt $idx07) {
     if ($i -lt $idxC4) { throw ("NO ACK for report #{0} (cmd 0x{1:x2}) before finalize: stopped. Nothing was activated; old bank stays active." -f $i, $r[2]) }
-    throw ("NO ACK for report #{0} (cmd 0x{1:x2}) at/after finalize - STOP, do not unplug, tell Claude" -f $i, $r[2])
+    throw ("NO ACK for report #{0} (cmd 0x{1:x2}) at/after finalize - STOP, do not unplug, see docs/04-backup-and-recovery.md" -f $i, $r[2])
   }
   $ok++
   if ($i % 100 -eq 0) { Write-Host "  #$i / $($reports.Count) acked=$ok" }
@@ -178,7 +189,7 @@ Write-Host "stream sent; waiting for the device to reboot..."
 Start-Sleep -Seconds 8
 $p2 = $null
 for ($w=0; $w -lt 30 -and -not $p2; $w++) { try { $p2 = [Dev]::Find($P.id, $P.page) } catch { Start-Sleep -Seconds 2 } }
-if (-not $p2) { throw "device did not come back within the wait - check Device Manager (bootloader 3208?) and tell Claude" }
+if (-not $p2) { throw "device did not come back within the wait - check Device Manager (bootloader 3208?) and see docs/04-backup-and-recovery.md" }
 $dev2 = New-Object Dev($p2)
 $after = $dev2.DumpFlash($P.size, $null)
 [IO.File]::WriteAllBytes($OutAfter, $after)

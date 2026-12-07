@@ -1,6 +1,6 @@
 # 2. The updater protocol (as used here)
 
-Most of this comes from the upstream project's reverse engineering. Items marked "checked" were confirmed on hardware for this project.
+Most of this comes from the reverse engineering in [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake). Items marked "checked" were confirmed on hardware for this project.
 
 ## Application mode (`81 05`), pad on cable or dongle
 
@@ -32,7 +32,7 @@ A complete application update runs in this order:
 3. A verify pass of `0xC3` for every sector.
 4. `0xC4`, `0x07`, and a closing session.
 
-`tools/common/flashgen.py` builds exactly this stream. It reproduces the vendor updater's captured streams byte for byte (checked: dongle 663 of 663 reports, pad 1714 of 1714; the captures are in the upstream repository's `test/*.tmpl`). The dongle profile writes only the first `0x7000` bytes while `0xC4` still declares the whole image length, a vendor quirk.
+`tools/common/flashgen.py` builds exactly this stream. It reproduces the vendor updater's captured streams byte for byte (checked: dongle 663 of 663 reports, pad 1714 of 1714; the captures are in jgus-org's repository under `test/*.tmpl`). The dongle profile writes only the first `0x7000` bytes while `0xC4` still declares the whole image length, a vendor quirk.
 
 ### Before you send anything
 
