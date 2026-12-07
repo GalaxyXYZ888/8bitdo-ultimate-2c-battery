@@ -82,7 +82,7 @@ Unplug the cable, switch the pad on in its 2.4 GHz mode and wait for it to link.
 powershell -ExecutionPolicy Bypass -File tools\windows\b0_query.ps1 -Which linked -Repeat 5
 ```
 
-You get `02 05 00 00 b0 00 ...` with the percentage in byte 18. Compare it with the value Bluetooth reports for the same pad. A difference of a few percent is normal (BenStein1 saw 72 % against 70 %). A level that never moves points to the wrong battery source: the original upstream source reads a constant 99.
+You get `02 05 00 00 b0 00 ...` with the percentage in byte 18. Compare it with the value Bluetooth reports for the same pad. Power-cycle the pad in Bluetooth mode first: Windows can keep showing the level it read when the pad connected, and here it stayed at 100 % for over an hour of play. A difference of a few percent is normal (BenStein1 saw 72 % against 70 %). A level that never moves points to the wrong battery source: the original upstream source reads a constant 99.
 
 ## Undoing it
 

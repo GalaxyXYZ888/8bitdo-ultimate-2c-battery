@@ -4,7 +4,7 @@ Patches and tools that let Windows read the battery percentage of an 8BitDo Ulti
 
 Stock firmware reports no battery level over 2.4 GHz, only over Bluetooth. This project patches the dongle so it answers a new request on its vendor HID channel, and the pad so it sends its level to the dongle. The pad half is the work of [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and its contributors (see [credits](#credits)).
 
-> Status: tried on one unit, an Ultimate 2C Wireless Wukong Edition (pad firmware 1.09, dongle firmware 1.03) on Windows 11. The reading was 100 % with the pad fully charged. Whether it follows the real level while the battery drains is still being tested. [docs/08-status.md](docs/08-status.md) lists what is and is not proven.
+> Status: tried on one unit, an Ultimate 2C Wireless Wukong Edition (pad firmware 1.09, dongle firmware 1.03) on Windows 11. The reading was 100 % with the pad fully charged and fell steadily with use, and at 86 % it matched a fresh Bluetooth read from the same pad. [docs/08-status.md](docs/08-status.md) lists what is and is not proven.
 
 > Warning: this reflashes your controller and its dongle. A wrong flash can leave a device unusable. The dongle also holds chip-specific data (RF calibration and an identity signature) that cannot be recreated or copied from another unit. Back up first, follow [the walkthrough](docs/05-flashing-walkthrough.md) in order, and use it at your own risk. Nothing here is affiliated with or supported by 8BitDo.
 

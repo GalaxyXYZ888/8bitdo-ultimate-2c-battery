@@ -13,10 +13,21 @@ Hardware: Ultimate 2C Wireless, Wukong Edition; pad 1.09, dongle 1.03; Windows 1
 | The pad's bootloader can be driven from Windows | `3208` appears as an HID device. Version, read, erase, write and read-back verify worked on bank B, which was identical to the backup afterwards. |
 | The new query works | `81 05 B0 00` returned the expected frame 30 of 30 times on the idle dongle (level 0) and 5 of 5 times on the linked dongle (level 100). |
 | BatteryHub's driver finds it | Its one-shot poll lists the pad over the 2.4 GHz receiver at the same value, with the signature probe in front. |
+| The value is live and matches the pad's own reading | See the discharge check below. |
+
+### The discharge check
+
+With the pad fully charged the query read 100. After about 1.5 hours of play the level had fallen steadily (98, then 87, then 86 at 00:42), and BatteryHub's tray entry followed it. The 86 came from the same query, polled with BatteryHub's one-shot tool.
+
+Bluetooth was no help at first. With the pad switched to Bluetooth, Windows and BatteryHub both still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 % (at 00:52, ten minutes after the 2.4 GHz reading of 86). So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
+
+The stale 100 % looks like Windows holding the value it read when the pad connected, since it changed as soon as the pad reconnected. That is an inference from what was observed, not something checked in Windows' internals. Reading the pad's Bluetooth gamepad reports directly did not help either: in the mode tested they are 11 bytes and carry no battery field.
+
+This is one comparison at one level (about 86 %), taken ten minutes apart, so it does not show how the two track across the whole range.
 
 ## Not yet proven
 
-* That the value is live. The first reading was 100 % with the pad on charge. The level has to drop while the pad is used and track Bluetooth to within a few percent. This is being tested, and this file will be updated.
+* Agreement with Bluetooth across the range. One point at about 86 % is all there is, and a second comparison at a lower level would help.
 * Other units, other editions (the standard Ultimate 2C has different USB strings) and other firmware versions. The build script refuses other versions.
 * The dongle's own bootloader path for recovery. The pad's was tested.
 * The combination with upstream's XInput-relay dongle patch. Space is left for it, but it was not tried.

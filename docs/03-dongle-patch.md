@@ -50,7 +50,7 @@ The normal updater rewrites only flash `0x6000-0xD000` of the image. The two hoo
 
 ## What is not checked
 
-* That the value follows the real level while the battery discharges, and how accurate it is against Bluetooth. This is being tested.
+* How closely the value tracks the real level across the whole range. It fell steadily from 100 % with use and matched a fresh Bluetooth read at 86 % (see [docs/08](08-status.md)), but that is one comparison point.
 * Behavior at the moment a pad links or drops. The RF frame keeps its last values. The idle dongle reported 0, presumably because it had received no frame.
 * Other dongle firmware versions. The hook addresses and stock bytes are for v1.03, and the build script refuses anything else.
 
