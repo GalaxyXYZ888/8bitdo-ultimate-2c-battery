@@ -1,15 +1,15 @@
 # 8BitDo Ultimate 2C: battery level over 2.4 GHz on Windows
 
-## ⚠️ WARNING: YOU CAN STILL BRICK YOUR CONTROLLER OR DONGLE ⚠️
+## ⚠️ WARNING: YOU CAN BRICK YOUR CONTROLLER OR DONGLE ⚠️
 
 **THIS PROJECT REFLASHES THE FIRMWARE OF BOTH DEVICES. THE BACKUPS AND SAFETY CHECKS LOWER THE RISK. THEY DO NOT REMOVE IT. A DEVICE CAN END UP PERMANENTLY DEAD.**
 
-* **IT HAS BEEN TRIED ON ONE UNIT ONLY.**
-* **RECOVERY HAS BEEN TESTED ON THE CONTROLLER, NOT ON THE DONGLE.**
-* **NEVER WRITE ANOTHER UNIT'S DUMP TO YOUR DEVICE.** The dongle holds data tied to its own chip (RF calibration and an identity signature).
-* **BACK UP BOTH DEVICES FIRST** and follow [the walkthrough](docs/05-flashing-walkthrough.md) in order.
+* IT HAS BEEN TRIED ON ONE UNIT ONLY.
+* RECOVERY HAS BEEN TESTED ON THE CONTROLLER, NOT ON THE DONGLE.
+* NEVER WRITE ANOTHER UNIT'S DUMP TO YOUR DEVICE. The dongle holds data tied to its own chip (RF calibration and an identity signature).
+* BACK UP BOTH DEVICES FIRST and follow [the walkthrough](docs/05-flashing-walkthrough.md) in order.
 
-**YOU DO THIS AT YOUR OWN RISK.** There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
+There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
 
 Patches and tools that let Windows read the battery percentage of an 8BitDo Ultimate 2C Wireless over its 2.4 GHz dongle, with the normal Xbox controller driver left in place.
 
