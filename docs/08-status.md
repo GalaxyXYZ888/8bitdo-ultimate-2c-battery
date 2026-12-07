@@ -17,25 +17,19 @@ Hardware: Ultimate 2C Wireless, Wukong Edition; pad 1.09, dongle 1.03; Windows 1
 
 ### The discharge check
 
-With the pad fully charged the query read 100. After about 1.5 hours of play the level had fallen steadily (98, then 87, then 86 at 00:42), and BatteryHub's tray entry followed it. The 86 came from the same query, polled with BatteryHub's one-shot tool.
+With the pad fully charged the query read 100. After about 1.5 hours of play the level had fallen steadily, and BatteryHub's tray entry followed it. The 86 came from the same query, polled with BatteryHub's one-shot tool.
 
-Bluetooth was no help at first. With the pad switched to Bluetooth, Windows and BatteryHub both still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 % (at 00:52, ten minutes after the 2.4 GHz reading of 86). So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
+Bluetooth was no help at first. With the pad switched to Bluetooth, Windows and BatteryHub both still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 %. So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
 
 The stale 100 % looks like Windows holding the value it read when the pad connected, since it changed as soon as the pad reconnected. That is an inference from what was observed, not something checked in Windows' internals. Reading the pad's Bluetooth gamepad reports directly did not help either: in the mode tested they are 11 bytes and carry no battery field.
 
-This is one comparison at one level (about 86 %), taken ten minutes apart, so it does not show how the two track across the whole range.
+This is one comparison at one level (about 86 %), so it does not show how the two track across the whole range.
 
 ## Not yet proven
 
-* Agreement with Bluetooth across the range. One point at about 86 % is all there is, and a second comparison at a lower level would help.
+* Agreement with Bluetooth across the range.
 * Other units, other editions (the standard Ultimate 2C has different USB strings) and other firmware versions. The build script refuses other versions.
 * The dongle's own bootloader path for recovery. The pad's was tested.
 * The combination with upstream's XInput-relay dongle patch. Space is left for it, but it was not tried.
 * Link and unlink edge cases. A stale value after the pad switches off is possible in principle, but in practice an unlinked dongle goes back to idle (`301C`) and stops answering on `310A`.
 * Long-term effects. Nothing about wear or battery impact has been measured. The pad runs 37 more bytes of code, and the dongle answers one more request.
-
-## Problems met in this project's own runs
-
-No device was left unrecoverable. One tool bug, an erase request built with a nonsense length, was caught offline by the cross-check before it reached a device. Another, a tool that hung on a synchronous handle, had only ever sent read requests.
-
-Please open an issue with your results, especially from a second unit or a different firmware.
