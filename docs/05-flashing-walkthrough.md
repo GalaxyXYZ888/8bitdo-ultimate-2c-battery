@@ -1,6 +1,6 @@
 # 5. Walkthrough: from a stock pair to a battery level on Windows
 
-Follow the steps in order. Every step that writes has a read-only step in front of it. If something does not look as described, stop and open an issue instead of pressing on.
+Follow the steps in order. Every step that writes has a read-only step in front of it. If something does not look as described, stop there and do not press on. No support is offered for this guide.
 
 You need Windows 10 or 11 with PowerShell 5.1 and Python 3, Linux or WSL2 (Ubuntu) for the build step, the dongle and the pad, a USB cable for the pad.
 

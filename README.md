@@ -11,6 +11,8 @@
 
 There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
 
+This is my own research and my own solution, shared as a guide. I will not be helping or supporting anyone with it: I will not troubleshoot problems, and I am not accountable for errors, damage or bricked devices. If you want to try it, go ahead, at your own risk.
+
 ## What this project does
 
 This project adds battery level reporting over the 2.4 GHz dongle to the 8BitDo Ultimate 2C Wireless, so Windows can show the percentage. With stock firmware you only get it over Bluetooth. The normal Xbox controller driver stays in place.
