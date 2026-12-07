@@ -1,5 +1,7 @@
 # 8BitDo Ultimate 2C: battery level over 2.4 GHz on Windows
 
+Research notes and tools from getting battery reporting working on my own controller. This is not a maintained project, and there is no support.
+
 ## ⚠️ YOU CAN BRICK YOUR CONTROLLER OR DONGLE ⚠️
 
 **THIS PROJECT REFLASHES THE FIRMWARE OF BOTH DEVICES, THE CONTROLLER PAD AND THE DONGLE. THE BACKUPS AND SAFETY CHECKS LOWER THE RISK. THEY DO NOT REMOVE IT. A DEVICE CAN END UP PERMANENTLY DEAD.**
@@ -7,11 +9,11 @@
 * It has been tried on one unit only.
 * Recovery has been tested on the controller, not on the dongle.
 * Never write another unit's dump to your device. The dongle holds data tied to its own chip (RF calibration and an identity signature).
-* Back up both devices first and follow [the walkthrough](docs/05-flashing-walkthrough.md) in order.
+* Back up both devices first and keep to the order in [how I flashed them](docs/05-flashing-walkthrough.md).
 
 There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
 
-This is my own research and my own solution, shared as a guide. I will not be helping or supporting anyone with it: I will not troubleshoot problems, and I am not accountable for errors, damage or bricked devices. If you want to try it, go ahead, at your own risk.
+This is my own research and my own solution. I will not be helping or supporting anyone with it: I will not troubleshoot problems, and I am not accountable for errors, damage or bricked devices. If you want to try it, go ahead, at your own risk.
 
 ## What this project does
 
@@ -25,7 +27,7 @@ It works by patching both devices: the controller sends its level to the dongle,
 
 | Path | Contents |
 |---|---|
-| [docs/](docs/) | Findings, the updater protocol, the dongle patch, backup and recovery, a step-by-step walkthrough, Windows HID pitfalls, status |
+| [docs/](docs/) | Findings, the updater protocol, the dongle patch, backup and recovery, how the devices were flashed, Windows HID pitfalls, status |
 | [patches/](patches/) | The two TC32 assembly patches: the dongle's battery query, and the pad's battery relay (with credits) |
 | [tools/windows/](tools/windows/) | PowerShell tools: read-only flash dump, preflight and flasher, boot-mode restore, battery query, HID lister |
 | [tools/common/](tools/common/) | `flashgen.py`, which builds the flash command stream from a payload, and `ref_boot.py`, an independent cross-check of the boot-mode reports |
@@ -33,21 +35,21 @@ It works by patching both devices: the controller sends its level to the dongle,
 
 No 8BitDo firmware, flash dumps or anything derived from them is included, and none should be published, because the vendor states no license for it ([NOTICE.md](NOTICE.md)). The tools build from the update files in your own copy of 8BitDo's software.
 
-## Quick start
+## How it was done
 
-1. Get the two vendor update files (dongle v1.03, pad v1.09). The build script checks their md5 values.
-2. Build the patched payloads on Linux or WSL with `tools/linux/build_patched_images.sh`.
-3. Back up both devices with `tools/windows/dump_flash.ps1`. It is read-only, and two dumps of the same device must hash the same.
-4. Flash with `tools/windows/flash_dev.ps1`: first the stock image as a write test that changes nothing, then the patched one. Before writing, every run stops unless the firmware is exactly stock dongle 1.03 / pad 1.09 (or this project's patch of them) and the whole device matches your backup byte for byte.
-5. Read the level with `tools/windows/b0_query.ps1`, or from your own program ([how to ask for it](docs/03-dongle-patch.md#reading-the-level-from-your-own-program)).
+1. I took the two vendor update files (dongle v1.03, pad v1.09). The build script checks their md5 values.
+2. I built the patched payloads on WSL with `tools/linux/build_patched_images.sh`.
+3. I backed up both devices with `tools/windows/dump_flash.ps1`, which is read-only, and checked that two dumps of each device hashed the same.
+4. I flashed with `tools/windows/flash_dev.ps1`: first the stock image as a write test that changes nothing, then the patched one. Before writing, the tool stops unless the firmware is exactly stock dongle 1.03 / pad 1.09 (or this project's patch of them) and the whole device matches the backup byte for byte.
+5. The level can then be read with `tools/windows/b0_query.ps1` or from any program ([how to ask for it](docs/03-dongle-patch.md#reading-the-level-from-your-own-program)).
 
-[docs/05-flashing-walkthrough.md](docs/05-flashing-walkthrough.md) has the commands, the checks and the recovery path.
+[docs/05-flashing-walkthrough.md](docs/05-flashing-walkthrough.md) has the commands and checks, and [docs/04-backup-and-recovery.md](docs/04-backup-and-recovery.md) the recovery path.
 
 ## How it works
 
 The dongle has a USB-HID firmware updater. Two places in its USB interrupt handler call the updater's command dispatcher, and both lie inside the part of the image that the normal update path can rewrite. The patch redirects both to a shim of about 96 bytes. For the request `81 05 B0 00` the shim builds a 64-byte reply, `02 05 00 00 B0 00 ... [18] = level %`, from the battery bits the pad already sends in its radio frame. Every other request goes to the original handler.
 
-Older patches put the level into a spare byte of the XInput report, but Windows' Xbox driver discards that byte. That is why this uses a request and reply on the separate vendor interface. [docs/01-findings.md](docs/01-findings.md) and [docs/03-dongle-patch.md](docs/03-dongle-patch.md) give the details.
+Older patches put the level into a spare byte of the XInput report, but Windows' Xbox driver discards that byte, so this uses a request and reply on the separate vendor interface. [docs/01-findings.md](docs/01-findings.md) and [docs/03-dongle-patch.md](docs/03-dongle-patch.md) give the details.
 
 ## Credits
 

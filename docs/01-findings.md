@@ -1,6 +1,6 @@
 # 1. Findings
 
-Everything here was observed on one Ultimate 2C Wireless, Wukong Edition (pad 1.09, dongle 1.03), unless it says it comes from [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake).
+Everything here was observed on one Ultimate 2C Wireless, Wukong Edition (pad 1.09, dongle 1.03), unless it says it comes from [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) (its `findings/` and `flasher/` folders).
 
 ## The devices
 
@@ -14,7 +14,7 @@ The pad and the dongle each have a Telink TC32 microcontroller (B80 / B87 family
 
 ## What stock firmware gives Windows
 
-* Over Bluetooth, Windows shows a level for the pad from the standard Bluetooth battery service. SDL documents a D-input report with the level in byte 14 (bits 0-6; bit 7 is charging), but in the Bluetooth mode tested here the pad sent only 11-byte input reports with no such byte. The Bluetooth value read 100 % on this unit after about 1.5 hours of play, while the 2.4 GHz value had fallen to 86 %, so it is not a usable reference. See [docs/07](07-status.md).
+* Over Bluetooth, Windows shows a level for the pad from the standard Bluetooth battery service. SDL documents a D-input report with the level in byte 14 (bits 0-6; bit 7 is charging), but in the Bluetooth mode tested here the pad sent only 11-byte input reports with no such byte. Windows can hold that value from the moment the pad connects: on this unit it still showed 100 % after about 1.5 hours of play, and 86 % after the pad was power-cycled. See [docs/07](07-status.md).
 * Over 2.4 GHz and over the cable, Windows sees an Xbox 360 pad (XInput) and nothing useful beyond it. The battery reads wired / full, and byte 14 of the gamepad report is always 0. The vendor queries that other 8BitDo pads answer (`81 04 21 01 00 00 06`, `81 85 C0`) get no reply on this model, and 8BitDo's own Ultimate Software V2 has no battery read for this id either.
 * The older community patches put the level into a spare byte of the 20-byte XInput report (report byte 18). Windows' Xbox driver discards bytes it does not know, so Windows applications cannot read it. Linux can, with usbmon or a patched xpad. For that reason this project answers a request on the separate vendor interface.
 
@@ -59,5 +59,3 @@ The 176-byte zero pad at flash `0x8350-0x8400` is the tail of the RAM-code block
 The dongle's updater is a USB-HID command interpreter (`81 05 <cmd>`). Its dispatcher, `iap_dispatch` (flash `0xD998`), is called from the USB interrupt handler, and it includes a read command. That makes it possible to back up the running device completely from Windows, bootloader and per-chip sectors included, without any special mode ([docs/02](02-updater-protocol.md), [docs/04](04-backup-and-recovery.md)).
 
 The pad has the same command set over its cable. Its bootloader speaks a slightly different, address-based protocol that Windows can drive over HID.
-
-This builds on [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) (`findings/`, `flasher/`).

@@ -20,7 +20,7 @@ With the pad fully charged the query read 100. After about 1.5 hours of play it 
 
 Bluetooth was no help at first. With the pad switched to Bluetooth, Windows still showed 100 %. After a power cycle of the pad, a fresh Bluetooth read gave 86 %. So the 2.4 GHz value agrees with a fresh Bluetooth read to within a point.
 
-The stale 100 % looks like Windows holding the value it read when the pad connected, since it changed as soon as the pad reconnected. That is an inference from what was observed, not something checked in Windows' internals. Reading the pad's Bluetooth gamepad reports directly did not help either: in the mode tested they are 11 bytes and carry no battery field.
+The stale 100 % looks like Windows holding the value it read when the pad connected, since it changed as soon as the pad reconnected. I inferred that from the behavior and did not check it in Windows' internals. Reading the pad's Bluetooth gamepad reports directly did not help either: in the mode tested they are 11 bytes and carry no battery field.
 
 This is one comparison at one level (about 86 %), so it does not show how the two track across the whole range.
 

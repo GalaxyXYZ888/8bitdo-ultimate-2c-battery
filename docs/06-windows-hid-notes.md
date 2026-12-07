@@ -4,7 +4,7 @@ Things that cost time while building the tools.
 
 ## Reports and report ids
 
-* The vendor interfaces `FF7A:0001` (linked dongle, pad on cable) and `FFA0:0001` (idle dongle) report `in = out = 64` in `HidP_GetCaps`. That count includes the report-id byte, so the first byte of the 64 is the id (`0x81` for requests, `0x02` for replies), which is also the first byte of the updater frame. A `WriteFile` of those 64 bytes and a `ReadFile` of 64 bytes is all it takes.
+* The vendor interfaces `FF7A:0001` (linked dongle, pad on cable) and `FFA0:0001` (idle dongle) report `in = out = 64` in `HidP_GetCaps`. That count includes the report-id byte, so the first byte of the 64 is the id (`0x81` for requests, `0x02` for replies), which is also the first byte of the updater frame. A `WriteFile` of those 64 bytes and a `ReadFile` of 64 bytes is enough.
 * The bootloader interface (`3208`, page `0x008C`) reports `65 / 65`. It has no report id, so Windows wants a leading `00` byte before the 64-byte frame and puts one in front of every reply (frame byte *n* is buffer byte *n + 1*).
 * A linked dongle and a pad on its cable both enumerate as `2DC8:310A`. Read flash `0x10000` before doing anything that depends on knowing which one it is.
 

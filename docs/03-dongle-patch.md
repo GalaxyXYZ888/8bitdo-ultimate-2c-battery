@@ -52,15 +52,15 @@ The normal updater rewrites only flash `0x6000-0xD000` of the image. The two hoo
 
 * How closely the value tracks the real level across the whole range. It fell steadily from 100 % with use and matched a fresh Bluetooth read at 86 % (see [docs/07](07-status.md)), but that is one comparison point.
 * Behavior at the moment a pad links or drops. The RF frame keeps its last values. The idle dongle reported 0, presumably because it had received no frame.
-* Other dongle firmware versions. The hook addresses and stock bytes are for v1.03, and the build script refuses anything else.
+* Other dongle firmware versions. The hook addresses and stock bytes are for v1.03, and the build script and the flasher refuse anything else.
 
 ## Detecting the patch
 
-A client can tell a patched dongle without guessing: read 8 bytes at flash `0x8368` with the read command. On stock firmware they are zero. On a patched dongle they are `30 65 04 EC 23 48 81 AB`, the shim's first instructions.
+A client can detect a patched dongle: read 8 bytes at flash `0x8368` with the read command. On stock firmware they are zero. On a patched dongle they are `30 65 04 EC 23 48 81 AB`, the shim's first instructions.
 
 ## Reading the level from your own program
 
-Any program can ask for the level. No driver is needed and the Xbox controller driver stays as it is.
+Any program can ask for the level without installing a driver, and the Xbox controller driver stays as it is.
 
 1. Open the vendor HID collection of the linked dongle: `2DC8:310A`, usage page `0xFF7A`, usage `1`, 64-byte reports.
 2. Check that the dongle is patched, as above, before sending anything else. The read request is `81 05 05 00` with the length `8` at `[6..7]` and the address `0x8368` at `[14..17]`; the bytes come back at `[18..]`.

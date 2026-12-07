@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File tools\windows\dump_flash.ps1 -Mode full
 powershell -ExecutionPolicy Bypass -File tools\windows\dump_flash.ps1 -Mode full -Size 131072 -Out dongle-2.bin -Path '<path>'
 ```
 
-A good backup meets all of these. They are the checks the dumps in this project passed.
+A good backup passes all of these checks, as the dumps in this project did.
 
 * The two dumps have the same SHA-256.
 * Bank A (`0x6000`) equals the stock payload you built from, and bank B equals bank A (dongle: `0x13000`; pad: `0x40000`).
@@ -51,7 +51,7 @@ powershell -ExecutionPolicy Bypass -File tools\windows\boot_flash.ps1 -Kind pad 
 powershell -ExecutionPolicy Bypass -File tools\windows\boot_flash.ps1 -Kind pad -Backup pad-1.bin -Addr 0x6000 -Len 0x12400 -Mode restore -Execute
 ```
 
-The tool has hard limits. It refuses the bootloader (`0x0-0x6000`), the pad's `0x73000+` data, the dongle's `0x1E000` and `0x1F000`, any backup file of the wrong size, a boot type that does not match `-Kind`, and unaligned addresses.
+The tool refuses the bootloader (`0x0-0x6000`), the pad's `0x73000+` data, the dongle's `0x1E000` and `0x1F000`, any backup file of the wrong size, a boot type that does not match `-Kind`, and unaligned addresses.
 
 The pad path (version, read, erase, write and verify on bank B) was checked on a real pad. The dongle path is the same code but has not been run on a real dongle's bootloader. It is also not known how to put an idle dongle into its bootloader on purpose; it lands there by itself when its application fails to start. [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) documents a recovery recipe in `findings/dongle-recovery-and-anti-clone.md`.
 

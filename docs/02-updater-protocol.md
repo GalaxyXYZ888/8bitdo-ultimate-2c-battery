@@ -36,7 +36,7 @@ A complete application update runs in this order:
 
 ### Before you send anything
 
-* Every command above except `0x05` changes flash. The read command is a pure read: its handler calls the flash-read routine and a debug print.
+* Every command above except `0x05` changes flash. The read command only reads: its handler calls the flash-read routine and a debug print.
 * The dongle must be idle (pad off or unplugged) for an application-mode flash, and a pad is flashed on its cable. A dongle with a pad linked also enumerates as `310A`, so confirm the target by reading flash `0x10000` first. The tools do this and refuse on a mismatch.
 
 ## Bootloader mode (`2DC8:3208`), checked on the pad
