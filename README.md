@@ -11,9 +11,11 @@
 
 There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
 
-Patches and tools that let Windows read the battery percentage of an 8BitDo Ultimate 2C Wireless over its 2.4 GHz dongle, with the normal Xbox controller driver left in place.
+## What this project does
 
-Stock firmware reports no battery level over 2.4 GHz, only over Bluetooth. This project patches the dongle so it answers a new request on its vendor HID channel, and the pad so it sends its level to the dongle. The pad half is the work of [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and its contributors (see [credits](#credits)).
+This project adds battery level reporting over the 2.4 GHz dongle to the 8BitDo Ultimate 2C Wireless, so Windows can show the percentage. With stock firmware you only get it over Bluetooth. The normal Xbox controller driver stays in place.
+
+It works by patching both devices: the controller sends its level to the dongle, and the dongle answers a new request on its vendor HID channel. The controller half is the work of [jgus-org/8bitdo-2c-re-flake](https://github.com/jgus-org/8bitdo-2c-re-flake) and its contributors (see [credits](#credits)). This repository has the patches, the tools to back up and flash both devices from Windows, and the research behind them.
 
 > Status: tried on one unit, an Ultimate 2C Wireless Wukong Edition (pad firmware 1.09, dongle firmware 1.03) on Windows 11. The reading was 100 % with the pad fully charged and fell steadily with use, and at 86 % it matched a fresh Bluetooth read from the same pad. [docs/08-status.md](docs/08-status.md) lists what is and is not proven.
 
