@@ -4,10 +4,10 @@
 
 **THIS PROJECT REFLASHES THE FIRMWARE OF BOTH DEVICES. THE BACKUPS AND SAFETY CHECKS LOWER THE RISK. THEY DO NOT REMOVE IT. A DEVICE CAN END UP PERMANENTLY DEAD.**
 
-* IT HAS BEEN TRIED ON ONE UNIT ONLY.
-* RECOVERY HAS BEEN TESTED ON THE CONTROLLER, NOT ON THE DONGLE.
-* NEVER WRITE ANOTHER UNIT'S DUMP TO YOUR DEVICE. The dongle holds data tied to its own chip (RF calibration and an identity signature).
-* BACK UP BOTH DEVICES FIRST and follow [the walkthrough](docs/05-flashing-walkthrough.md) in order.
+* It has been tried on one unit only.
+* Recovery has been tested on the controller, not on the dongle.
+* Never write another unit's dump to your device. The dongle holds data tied to its own chip (RF calibration and an identity signature).
+* Back up both devices first and follow [the walkthrough](docs/05-flashing-walkthrough.md) in order.
 
 There is no warranty, and nothing here is affiliated with or supported by 8BitDo. Flashing may also void your warranty with them.
 
